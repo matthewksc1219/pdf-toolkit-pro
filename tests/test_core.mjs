@@ -171,5 +171,6 @@ for (const f of ['src/app.html', 'src/core.js', 'index.html', 'sw.js', 'manifest
 }
 ok(!secretFound, 'secret scan clean');
 
+ok(!/adSlot|adsense|廣告示範|示範位|去廣告/i.test(html + appSrc), 'no ad slot / AdSense / ad-removal switch (ad-free)');
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

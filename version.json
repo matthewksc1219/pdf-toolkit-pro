@@ -1,10 +1,10 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/pdf-toolkit-pro",
   "notes": {
-    "zh-Hant": "新增文件檢查／清理：文件資訊、空白頁候選、清走元數據同腳本。",
-    "zh-Hans": "新增文件检查／清理：文件信息、空白页候选、清除元数据与脚本。",
-    "en": "Adds Inspect / clean up: document info, blank-page candidates, metadata and script stripping."
+    "zh-Hant": "冇廣告版：移除廣告示範位，全部功能開放任何人使用。",
+    "zh-Hans": "无广告版：移除广告示范位，全部功能开放任何人使用。",
+    "en": "Ad-free release: ad placeholder removed; all features open to everyone."
   }
 }

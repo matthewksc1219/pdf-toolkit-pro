@@ -1,4 +1,6 @@
-# PDF One-Stop Tools (PDF百寶箱) v1.1.0
+# PDF One-Stop Tools (PDF百寶箱) v1.1.1
+
+Ad-free and free for everyone to use.
 
 On-device PDF tools that never upload your files. Merge, split, delete/reorder pages, rotate, page numbers & watermarks, fill-in text, signatures, images-to-PDF, text extraction and compression — all inside your browser, fully offline-capable. Made for IDs, contracts and medical documents you would rather not upload.
 
@@ -63,4 +65,4 @@ python3 tests/browser_test.py   # 13 checks: real browser flow + 3-size screensh
 
 First choice: GitHub (repository / Releases); a GitHub Pages web version needs Kenny's approval first. Not on Cloudflare. No public release without approval. See `docs/產品比較.md`.
 
-Ads: a closable placeholder slot is reserved (auto-hidden in extra-large font mode, no publisher ID filled in); real ads require account approval and per-release approval; paid version will be ad-free.
+Ad-free: no ads are sold and there are no ad slots; all features are open to everyone.
