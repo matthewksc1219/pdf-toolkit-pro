@@ -1,4 +1,4 @@
-# PDF One-Stop Tools (PDF百寶箱) v1.0.0
+# PDF One-Stop Tools (PDF百寶箱) v1.1.0
 
 On-device PDF tools that never upload your files. Merge, split, delete/reorder pages, rotate, page numbers & watermarks, fill-in text, signatures, images-to-PDF, text extraction and compression — all inside your browser, fully offline-capable. Made for IDs, contracts and medical documents you would rather not upload.
 
@@ -6,7 +6,7 @@ On-device PDF tools that never upload your files. Merge, split, delete/reorder p
 
 ## Usage
 
-Open `index.html` in a browser (single file, PDF engine embedded, no network or install needed), or deploy to any static host (Cloudflare Pages / GitHub Pages) as a PWA.
+Open `index.html` in a browser (single file, PDF engine embedded, no network or install needed). Platform decision: GitHub only (repository / Releases; GitHub Pages web version only with Kenny's approval), not Cloudflare.
 
 1. **Choose a task** — simple mode shows six large cards (merge, split, compress, images-to-PDF, page numbers/watermark, fill/sign) in a three-step flow.
 2. **Add files** — drag & drop or pick; reorder with up/down buttons.
@@ -61,6 +61,6 @@ python3 tests/browser_test.py   # 13 checks: real browser flow + 3-size screensh
 
 ## Publishing suggestion
 
-First choice: Cloudflare Pages PWA (clearest on-device story, no install). Fallback: GitHub Pages / itch.io. No public release without approval. See `docs/產品比較.md`.
+First choice: GitHub (repository / Releases); a GitHub Pages web version needs Kenny's approval first. Not on Cloudflare. No public release without approval. See `docs/產品比較.md`.
 
 Ads: a closable placeholder slot is reserved (auto-hidden in extra-large font mode, no publisher ID filled in); real ads require account approval and per-release approval; paid version will be ad-free.

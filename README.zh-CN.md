@@ -1,4 +1,4 @@
-# PDF百宝箱 PDF One-Stop Tools v1.0.0
+# PDF百宝箱 PDF One-Stop Tools v1.1.0
 
 本机处理、不上传的 PDF 小工具。合并、分割、删页重排、旋转、加页码／浮水印、填表加注、签名、图片转 PDF、抽取文字、压缩——全部在你的设备浏览器里完成，文件不会上传到任何服务器，断网也能用。适合处理身份证、合约、医疗文件等不想上传的 PDF。
 
@@ -6,7 +6,7 @@
 
 ## 怎么用
 
-直接用浏览器打开 `index.html` 即可（单一文件，PDF 引擎已内嵌，不用上网、不用安装）。也可以部署到任何静态网站空间（Cloudflare Pages／GitHub Pages）做 PWA。
+直接用浏览器打开 `index.html` 即可（单一文件，PDF 引擎已内嵌，不用上网、不用安装）。平台定案：只上 GitHub（仓库／Releases；如需 GitHub Pages 网页版先经 Kenny 批准），不放 Cloudflare。
 
 1. **选用途**：一般模式六张大卡（合并、分割、压缩、图片转 PDF、页码／浮水印、填表／签名），大字大按钮三步完成。
 2. **加入文件**：拖放或按按钮选择，可上移下移排序。
@@ -61,6 +61,6 @@ python3 tests/browser_test.py   # 13 项：浏览器实测 + 三尺寸截图（�
 
 ## 上载平台建议
 
-首选 Cloudflare Pages PWA（本机处理卖点最清晰、免安装）；后备 GitHub Pages／itch.io。未经批准不公开发布。详见 `docs/產品比較.md`。
+首选 GitHub（仓库／Releases）；GitHub Pages 网页版需 Kenny 批准先开。不放 Cloudflare，未经批准不公开发布。详见 `docs/產品比較.md`。
 
 广告：预留示范位（可关闭、特大字模式自动隐藏、未填任何发布商编号）；真广告要账户审核和逐次批准才接，付费版没有广告。

@@ -111,6 +111,35 @@ ok(rec.changed === 0 && C.isPdfBytes(rec.bytes), 'recompressImages no-op safe');
 try { await C.pageCount(new Uint8Array([1, 2, 3, 4, 5, 6])); ok(false, 'non-PDF rejected'); }
 catch (e) { ok(e.message === 'not-pdf', 'non-PDF rejected'); }
 
+
+// document info / sanitize / metadata (v1.1.0)
+{
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const p1 = doc.addPage([595, 842]); p1.drawText('Hello info', { x: 50, y: 750, size: 18, font });
+  doc.addPage([595, 842]); // blank candidate
+  const img = await doc.embedPng(PNG_1PX);
+  const p3 = doc.addPage([595, 842]); p3.drawImage(img, { x: 50, y: 700, width: 50, height: 50 });
+  doc.setTitle('Secret Title'); doc.setAuthor('Someone'); doc.setKeywords(['alpha', 'beta']);
+  const bytes = await doc.save();
+  const info = await C.documentInfo(bytes, inflate);
+  ok(info.pageCount === 3 && info.title === 'Secret Title' && info.author === 'Someone', 'documentInfo metadata');
+  ok(JSON.stringify(info.blankCandidates) === '[1]', 'blank candidate only empty page, image page kept');
+  ok(info.pages[0].textChars > 0 && info.pages[2].imageCount === 1, 'documentInfo per-page text/image');
+  const clean = await C.sanitizePdf(bytes, { stripMeta: true, removeBlank: true }, inflate);
+  ok(await C.pageCount(clean.bytes) === 2 && clean.removedPages.length === 1, 'sanitize removes blank candidate');
+  const info2 = await C.documentInfo(clean.bytes, inflate);
+  ok(!info2.title && !info2.author, 'sanitize strips metadata');
+  const kept = await C.sanitizePdf(bytes, { stripMeta: false, removeBlank: false }, inflate);
+  ok(await C.pageCount(kept.bytes) === 3, 'sanitize opt-out keeps pages');
+  const blankOnly = await (async () => { const d = await PDFDocument.create(); d.addPage([200, 200]); return d.save(); })();
+  const cleanBlank = await C.sanitizePdf(blankOnly, { removeBlank: true }, inflate);
+  ok(await C.pageCount(cleanBlank.bytes) === 1, 'sanitize never removes last page');
+  const meta = await C.setMetadata(clean.bytes, { title: '新標題', author: 'Kenny', keywords: 'a, b' });
+  const info3 = await C.documentInfo(meta, inflate);
+  ok(info3.title === '新標題' && info3.author === 'Kenny', 'setMetadata CJK title/author');
+}
+
 // ---- static checks on built index.html ----
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 ok(html.length > 500000, 'index.html embeds pdf-lib (single file, >500KB)');

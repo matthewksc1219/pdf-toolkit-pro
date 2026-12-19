@@ -67,12 +67,16 @@ with sync_playwright() as p:
     # advanced mode shows 8 cards
     page.click("#modeAdv")
     page.wait_for_timeout(300)
-    check("advanced mode shows 8 tool cards", page.locator(".tool-card").count() == 8)
+    check("advanced mode shows 9 tool cards", page.locator(".tool-card").count() == 9)
     # extract text flow
     page.locator(".tool-card").nth(7).click()
     page.click("#runBtn")
     page.wait_for_function("document.querySelector('#extractText').value.includes('Alpha')", timeout=15000)
     check("extract text shows Alpha", "Alpha" in page.locator("#extractText").input_value())
+    page.locator(".tool-card").nth(8).click()
+    page.click("#runBtn")
+    page.wait_for_selector("#results a.dl", timeout=15000)
+    check("inspect report shown", "chars" in page.locator("#extractText").input_value())
     page.click("#modeSimple")
     page.wait_for_timeout(300)
     page.screenshot(path=str(ROOT / "screenshots/desktop-1280.png"), full_page=False)

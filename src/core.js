@@ -369,6 +369,104 @@
     var out = await doc.save({ useObjectStreams: true });
     return { bytes: out, changed: changed };
   }
+
+  /* ---- Document info / privacy clean-up (v1.1.0) ----
+     Blank candidate = no extractable text AND no image XObject on the page.
+     Conservative: image/scan pages are never flagged; vector-only pages may
+     be flagged, so UI labels them candidates and removal is opt-in. */
+  function pageImageCount(doc, page) {
+    try {
+      var L = lib();
+      var res = doc.context.lookup(page.node.Resources());
+      if (!res || !res.get) return 0;
+      var xo = doc.context.lookup(res.get(L.PDFName.of('XObject')));
+      if (!xo || !xo.entries) return 0;
+      var n = 0;
+      xo.entries().forEach(function (e) {
+        var obj = doc.context.lookup(e[1]);
+        var dict = obj && (obj.dict || obj);
+        var sub = dict && dict.get && dict.get(L.PDFName.of('Subtype'));
+        if (sub && String(sub) === '/Image') n++;
+      });
+      return n;
+    } catch (e) { return 0; }
+  }
+  async function documentInfo(bytes, inflateFn) {
+    var doc = await loadDoc(bytes);
+    var texts = [];
+    try { texts = await extractText(bytes, inflateFn); } catch (e) { texts = doc.getPages().map(function () { return ''; }); }
+    var pages = doc.getPages().map(function (p, i) {
+      var s = p.getSize(), txt = (texts[i] || '').trim();
+      var images = pageImageCount(doc, p);
+      return { index: i, width: Math.round(s.width), height: Math.round(s.height),
+        rotation: p.getRotation().angle, textChars: txt.length,
+        snippet: txt.slice(0, 80), imageCount: images,
+        blankCandidate: txt.length === 0 && images === 0 };
+    });
+    function g(fn) { try { return fn() || ''; } catch (e) { return ''; } }
+    return { pageCount: doc.getPageCount(), size: bytes.length,
+      title: g(function(){return doc.getTitle();}), author: g(function(){return doc.getAuthor();}),
+      subject: g(function(){return doc.getSubject();}),
+      keywords: g(function(){return doc.getKeywords();}),
+      creator: g(function(){return doc.getCreator();}), producer: g(function(){return doc.getProducer();}),
+      pages: pages, blankCandidates: pages.filter(function(p){return p.blankCandidate;}).map(function(p){return p.index;}) };
+  }
+  async function setMetadata(bytes, meta) {
+    meta = meta || {};
+    var doc = await loadDoc(bytes);
+    if (meta.title != null) doc.setTitle(String(meta.title));
+    if (meta.author != null) doc.setAuthor(String(meta.author));
+    if (meta.subject != null) doc.setSubject(String(meta.subject));
+    if (meta.keywords != null) doc.setKeywords(String(meta.keywords).split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean));
+    return doc.save({ useObjectStreams: true });
+  }
+  /* Remove metadata, document JavaScript/OpenAction/AA, embedded-file and
+     JavaScript name trees, per-page AA; optionally drop blank candidates.
+     Honest scope: does not decrypt, does not add password encryption
+     (pdf-lib cannot encrypt), does not alter page content streams. */
+  async function sanitizePdf(bytes, opts, inflateFn) {
+    opts = opts || {};
+    var L = lib(), doc = await loadDoc(bytes), actions = [];
+    var catalog = doc.catalog;
+    ['OpenAction', 'AA'].forEach(function (k) {
+      if (catalog.get(L.PDFName.of(k))) { catalog.delete(L.PDFName.of(k)); actions.push('removed-' + k); }
+    });
+    var names = doc.context.lookup(catalog.get(L.PDFName.of('Names')));
+    if (names && names.get) {
+      ['JavaScript', 'EmbeddedFiles'].forEach(function (k) {
+        if (names.get(L.PDFName.of(k))) { names.delete(L.PDFName.of(k)); actions.push('removed-names-' + k); }
+      });
+    }
+    var pageAA = 0;
+    doc.getPages().forEach(function (p) {
+      if (p.node.get(L.PDFName.of('AA'))) { p.node.delete(L.PDFName.of('AA')); pageAA++; }
+    });
+    if (pageAA) actions.push('removed-page-AA:' + pageAA);
+    if (opts.stripMeta !== false) {
+      doc.setTitle(''); doc.setAuthor(''); doc.setSubject(''); doc.setKeywords([]);
+      doc.setProducer('PdfOneStopTools'); doc.setCreator('PdfOneStopTools');
+      actions.push('stripped-metadata');
+    }
+    var removedPages = [];
+    var outBytes;
+    if (opts.removeBlank) {
+      var info = await documentInfo(bytes, inflateFn);
+      var keep = info.pages.filter(function (p) { return !p.blankCandidate; }).map(function (p) { return p.index; });
+      if (keep.length && keep.length < info.pageCount) {
+        removedPages = info.blankCandidates;
+        var out = await L.PDFDocument.create();
+        var copied = await out.copyPages(doc, keep);
+        copied.forEach(function (p) { out.addPage(p); });
+        out.setProducer('PdfOneStopTools'); out.setCreator('PdfOneStopTools');
+        actions.push('removed-blank-candidates:' + removedPages.length);
+        outBytes = await out.save({ useObjectStreams: true });
+        return { bytes: outBytes, removedPages: removedPages, actions: actions };
+      }
+      if (!keep.length) actions.push('kept-all-pages-blank');
+    }
+    outBytes = await doc.save({ useObjectStreams: true });
+    return { bytes: outBytes, removedPages: removedPages, actions: actions };
+  }
   root.PdfCore = {
     isPdfBytes: isPdfBytes, humanSize: humanSize, parsePageRange: parsePageRange,
     parseSplitGroups: parseSplitGroups, moveItem: moveItem, formatPageNumber: formatPageNumber,
@@ -380,6 +478,7 @@
     extractText: extractText, extractTextFromContent: extractTextFromContent,
     decodeLiteral: decodeLiteral, decodeHex: decodeHex,
     compressPdf: compressPdf, listJpegImages: listJpegImages, recompressImages: recompressImages,
-    isAscii: isAscii
+    isAscii: isAscii, documentInfo: documentInfo,
+    setMetadata: setMetadata, sanitizePdf: sanitizePdf
   };
 })(typeof window !== 'undefined' ? window : globalThis);
