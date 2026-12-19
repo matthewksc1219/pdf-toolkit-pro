@@ -1,0 +1,111 @@
+{
+  "name": "PdfOneStopTools",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 348,
+      "sha256": "aa18e328d9229acf774a26365f06240aec3dd57d1ddb88bc404f939ec214418c"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 756,
+      "sha256": "8ae05ab310f628b8c968357750cf3ce9e78f2edabd2012dae4f57765ae128cf2"
+    },
+    {
+      "path": "README.en.md",
+      "bytes": 4377,
+      "sha256": "00cf3872cc704841f120ee2aad571b720728235220eb51b9d635a3618f089f08"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4390,
+      "sha256": "ab87b825b2c86046020f24b14f82437d5184131092d3ce2f6920f2101bb0c9f2"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "bytes": 4414,
+      "sha256": "40af23efcf21046150187e41fb95595562f7e8ece435335277885e281642d27f"
+    },
+    {
+      "path": "THIRD_PARTY_LICENSES.md",
+      "bytes": 324,
+      "sha256": "5db01a11459c2a7ae276ac7c4b373bd9d17bd2a9749905fdf9ad69816afba2df"
+    },
+    {
+      "path": "assets/brand/icon.svg",
+      "bytes": 516,
+      "sha256": "258da36d4aca7a63f462cbe8eb33a79d76f0bd684775c7d242a5b2cd73077dc6"
+    },
+    {
+      "path": "assets/icon.svg",
+      "bytes": 509,
+      "sha256": "97ecc61c8447d6c16b565a2c1c8c4c87f033eb127087779254d7593289618515"
+    },
+    {
+      "path": "docs/測試報告.md",
+      "bytes": 3040,
+      "sha256": "6afdadbb90d4a0a55d12b2c3aa2e02f0fcddf381ffe0a44dc6ad42c6d646de70"
+    },
+    {
+      "path": "docs/產品比較.md",
+      "bytes": 4573,
+      "sha256": "3d6f1b804405367d4687be5f3483f143b1f0ed5e5d128f80d1cf553657879c10"
+    },
+    {
+      "path": "index.html",
+      "bytes": 610639,
+      "sha256": "41ea26c8d3844c95f6d4cdda7fda9db74e18e5f374e60d2b87bef25ebf1db0c0"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 401,
+      "sha256": "23fc3d6801f1a09fd4a21400f823ce3fc221b0b6720c237aaf0f275f93c59752"
+    },
+    {
+      "path": "scripts/automate.py",
+      "bytes": 1189,
+      "sha256": "fa32eb4c8da93155e5b8163c2143f2a2859ff7c5077f2b0e80f2ed45f952068c"
+    },
+    {
+      "path": "scripts/build.py",
+      "bytes": 683,
+      "sha256": "0be4165a83271ae1380c2fc6e46c0a946901d4d833858228af4c00e9ac060e38"
+    },
+    {
+      "path": "src/app.html",
+      "bytes": 67364,
+      "sha256": "4dbacd78ed6c818da3ef9acddb688d6570ca0b909757e60ace23ab7abaf8f210"
+    },
+    {
+      "path": "src/core.js",
+      "bytes": 18202,
+      "sha256": "c14ed309a644e081e1aa5f8a2532ef0614ef3043616f9b0ed4988c4ca71ffe54"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 650,
+      "sha256": "1205105c8f57935ede5432e3b11943046a313b2c9b5de4a5aaa404b8bd0c25c0"
+    },
+    {
+      "path": "tests/browser_test.py",
+      "bytes": 4612,
+      "sha256": "5999b6c83fa1b9bdcba09b6c135c47ea3700f9d0ae3c32e4c022a678c99a9b83"
+    },
+    {
+      "path": "tests/test_core.mjs",
+      "bytes": 8681,
+      "sha256": "85cd14f71a398287487aee31381590be5260f47de7c73d222ad2c7c5885cd404"
+    },
+    {
+      "path": "vendor/LICENSE-pdf-lib.md",
+      "bytes": 1070,
+      "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
+    },
+    {
+      "path": "vendor/pdf-lib.min.js",
+      "bytes": 525099,
+      "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+    }
+  ]
+}

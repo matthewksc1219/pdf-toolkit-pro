@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF百寶箱 PdfOneStopTools</title>
+<meta name="description" content="本機處理、唔上傳嘅 PDF 小工具：合併、分割、刪頁重排、旋轉、頁碼浮水印、簽名、圖片轉PDF、文字抽取、壓縮。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<style>
+:root{--bg:#f6f3ec;--surface:#fffdf8;--ink:#1e2a2e;--muted:#5b6b70;--accent:#0e6e6b;--accent2:#e8842c;--border:#ddd5c4;--ok:#177245;--warn:#9a5b00;--err:#b3261e;--radius:18px;--fs:17px}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+body.font-lg{--fs:20px}body.font-xl{--fs:24px}
+body.hc{--bg:#000;--surface:#111;--ink:#fff;--muted:#e8e8e8;--accent:#ffd60a;--accent2:#ffd60a;--border:#fff}
+body.reduce-motion *{transition:none!important;animation:none!important}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+h1{font-size:1.9rem;margin:0 0 4px;letter-spacing:.02em}
+.tagline{color:var(--muted);margin:0;max-width:34em}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:700;margin-top:10px}
+body.hc .badge{color:#000}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin:18px 0}
+.controls label{font-weight:600}
+select,input[type=text],input[type=number],input[type=password],textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);max-width:100%}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);padding:10px 18px;min-height:48px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;font-size:1.1rem;padding:14px 30px}
+body.hc button.primary{color:#000}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+body.hc button[aria-pressed=true]{color:#000}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.steps span{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 16px}
+h2{font-size:1.35rem;margin:34px 0 14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+body.mode-simple .tools{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tool-card{text-align:left;padding:24px;border-radius:var(--radius);background:var(--surface);border:2px solid var(--border);display:block;width:100%}
+.tool-card .icon{font-size:1.9rem;display:block;margin-bottom:8px}
+.tool-card .t{font-size:1.2rem;font-weight:800;display:block}
+body.mode-simple .tool-card .t{font-size:1.45rem}
+.tool-card .d{color:var(--muted);display:block;margin-top:6px}
+.tool-card[aria-pressed=true]{border-color:var(--accent);background:var(--surface);color:var(--ink);box-shadow:0 0 0 3px var(--accent) inset}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;margin-top:22px}
+.drop{border:2.5px dashed var(--accent);border-radius:var(--radius);padding:36px 20px;text-align:center;font-size:1.15rem}
+.drop.drag{background:rgba(14,110,107,.08)}
+.filelist{list-style:none;padding:0;margin:16px 0}
+.filelist li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:18px 0}
+.opts label{display:block;font-weight:600;margin-bottom:6px}
+.opts .hint{color:var(--muted);font-size:.9rem;font-weight:400}
+.pagegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:16px 0}
+.pagecard{border:1.5px solid var(--border);border-radius:14px;padding:14px;background:var(--bg)}
+.pagecard.deleted{opacity:.45}
+.pagecard .pn{font-size:1.4rem;font-weight:800}
+.pagecard .snippet{color:var(--muted);font-size:.85rem;min-height:2.6em;overflow:hidden}
+.pagecard .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pagecard button{min-height:40px;padding:6px 10px}
+canvas#sigPad{border:2px solid var(--border);border-radius:14px;background:#fff;touch-action:none;max-width:100%}
+.status{margin:18px 0;padding:16px 20px;border-radius:14px;border:1px solid var(--border);background:var(--bg);white-space:pre-wrap}
+.status.ok{border-color:var(--ok)} .status.err{border-color:var(--err);color:var(--err)}
+.results a.dl{display:inline-block;margin:8px 10px 8px 0;background:var(--ok);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none}
+body.hc .results a.dl{color:#000;background:#7CFC00}
+details.adv{margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 26px 22px}
+details.adv summary{font-size:1.2rem;font-weight:800;cursor:pointer;padding:18px 0}
+body.mode-simple .adv-only{display:none!important}
+table{border-collapse:collapse;width:100%;margin:14px 0}
+th,td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+textarea{width:100%;min-height:140px}
+.keyslot{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.adslot{margin:36px 0;border:1.5px dashed var(--border);border-radius:var(--radius);padding:18px 22px;color:var(--muted);display:flex;justify-content:space-between;gap:14px;align-items:center}
+body.font-xl .adslot{display:none}
+footer{color:var(--muted);margin-top:40px;font-size:.95rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:640px){.wrap{padding:18px 14px 48px}h1{font-size:1.55rem}.panel{padding:18px}button.primary{width:100%}}
+</style>
+</head>
+<body class="mode-simple">
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1 data-i18n="title">PDF百寶箱</h1>
+    <p class="tagline" data-i18n="tagline">合併、分割、簽名、壓縮……全部喺你部裝置入面完成，檔案唔會上傳去任何伺服器。</p>
+    <span class="badge" data-i18n="privacyBadge">🔒 本機處理 · 唔上傳 · 斷網可用</span>
+  </div>
+</header>
+
+<div class="controls" role="group" aria-label="settings">
+  <label><span data-i18n="mode">模式</span>
+    <button type="button" id="modeSimple" aria-pressed="true" data-i18n="modeSimple">一般模式</button>
+    <button type="button" id="modeAdv" aria-pressed="false" data-i18n="modeAdv">進階模式</button>
+  </label>
+  <label><span data-i18n="language">語言</span>
+    <select id="langSel" aria-label="Language">
+      <option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option>
+    </select>
+  </label>
+  <label><span data-i18n="fontSize">字體</span>
+    <select id="fontSel"><option value="" data-i18n="fontNormal">標準</option><option value="font-lg" data-i18n="fontLarge">大</option><option value="font-xl" data-i18n="fontXL">特大（長者）</option></select>
+  </label>
+  <button type="button" id="hcBtn" aria-pressed="false" data-i18n="highContrast">高對比</button>
+  <button type="button" id="motionBtn" aria-pressed="false" data-i18n="reduceMotion">減少動畫</button>
+  <button type="button" id="clearBtn" data-i18n="clearTemp">一鍵清除暫存</button>
+</div>
+
+<div class="steps" aria-hidden="true">
+  <span data-i18n="step1">第 1 步：揀用途</span><span data-i18n="step2">第 2 步：加入檔案</span><span data-i18n="step3">第 3 步：一鍵完成下載</span>
+</div>
+
+<h2 data-i18n="chooseTool">揀你想做嘅事</h2>
+<div class="tools" id="toolGrid" role="group" aria-label="tools"></div>
+
+<section class="panel" id="workPanel" aria-labelledby="workTitle">
+  <h2 id="workTitle" style="margin-top:0"></h2>
+  <p id="workDesc" style="color:var(--muted)"></p>
+  <div class="drop" id="dropZone" tabindex="0" role="button" aria-describedby="dropHint">
+    <div data-i18n="dropHere">將檔案拖到呢度，或者撳掣揀檔案</div>
+    <div id="dropHint" style="color:var(--muted);font-size:.92rem" data-i18n="dropHint">檔案只會留喺呢個分頁嘅記憶體，唔會上傳、唔會儲存內容。</div>
+    <p><button type="button" class="primary" id="pickBtn" data-i18n="pickFiles">揀檔案</button></p>
+    <input type="file" id="fileInput" class="sr-only" multiple>
+  </div>
+  <ul class="filelist" id="fileList"></ul>
+  <div id="optsArea"></div>
+  <div id="pageArea"></div>
+  <p><button type="button" class="primary" id="runBtn" data-i18n="run">一鍵完成</button></p>
+  <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+  <div class="results" id="results"></div>
+  <div id="extractArea" hidden>
+    <label for="extractText" data-i18n="extractedText">抽取到嘅文字</label>
+    <textarea id="extractText" readonly></textarea>
+    <p><button type="button" id="copyTextBtn" data-i18n="copy">複製文字</button>
+    <button type="button" id="dlTextBtn" data-i18n="downloadTxt">下載 .txt</button></p>
+  </div>
+</section>
+
+<details class="adv adv-only" id="batchBox">
+  <summary data-i18n="batchTitle">批量處理（進階）</summary>
+  <p data-i18n="batchDesc">將上面揀好嘅工具同設定，一次過套用到已加入嘅每個 PDF（合併同圖片轉 PDF 除外），逐個產生下載連結。</p>
+  <button type="button" id="batchBtn" data-i18n="batchRun">批量套用</button>
+  <div class="results" id="batchResults"></div>
+</details>
+
+<details class="adv adv-only" id="tplBox">
+  <summary data-i18n="tplTitle">範本（進階）</summary>
+  <p data-i18n="tplDesc">儲存常用設定（例如浮水印文字、頁碼格式），下次一撳套用。範本只存設定，唔存檔案內容。</p>
+  <label><span data-i18n="tplName">範本名稱</span> <input type="text" id="tplName"></label>
+  <button type="button" id="tplSave" data-i18n="tplSave">儲存目前設定做範本</button>
+  <ul class="filelist" id="tplList"></ul>
+</details>
+
+<details class="adv adv-only" id="histBox">
+  <summary data-i18n="histTitle">歷史紀錄（進階）</summary>
+  <p data-i18n="histDesc">只記工具、檔名、時間同大小，唔記檔案內容；只存呢部裝置。</p>
+  <ul class="filelist" id="histList"></ul>
+  <button type="button" id="histClear" data-i18n="histClear">清除歷史</button>
+</details>
+
+<details class="adv adv-only" id="aiBox">
+  <summary data-i18n="aiTitle">OCR／AI 助手（可選，唔使都用到）</summary>
+  <p data-i18n="aiHonest">誠實講明：掃描版 PDF 冇文字層，本工具唔會扮識 OCR；Word／Excel 互轉亦唔做。需要 OCR、摘要或翻譯抽取文字時，可自帶 AI Key（最多 5 個），免費優先；亦可用本機 Ollama／LM Studio，完全唔上傳。冇 Key 時上面所有本機功能照常可用。</p>
+  <div id="providerGuide"></div>
+  <div id="keySlots"></div>
+  <button type="button" id="addKeyBtn" data-i18n="addKey">加一個 AI Key（最多 5 個）</button>
+  <p><label><input type="checkbox" id="keyRemember"> <span data-i18n="keyRemember">記住 Key（存喺呢部裝置；唔勾就只存今次瀏覽）</span></label></p>
+  <p data-i18n="keySafety">Key 只存你部裝置，絕不上傳去我哋伺服器（根本冇伺服器）；用 AI 時文字會直連你揀嘅供應商，費用自付。唔好將 Key 貼去聊天或畀其他人。</p>
+  <label for="aiPrompt" data-i18n="aiPromptLabel">用 AI 處理上面抽取到嘅文字（摘要／翻譯／整理）</label>
+  <input type="text" id="aiPrompt" style="width:100%">
+  <p><button type="button" id="aiRunBtn" data-i18n="aiRun">用第一個 Key 執行</button></p>
+  <textarea id="aiOut" readonly aria-live="polite"></textarea>
+</details>
+
+<div class="adslot" id="adSlot">
+  <span data-i18n="adDemo">廣告示範位（未接真廣告；付費版將會冇廣告。長者特大字模式自動隱藏。）</span>
+  <button type="button" id="adClose" data-i18n="adClose">關閉</button>
+</div>
+
+<footer>
+  <p data-i18n="honestLimits">誠實限制：加密／損壞 PDF 會如實報錯，唔會破解密碼；壓縮唔保證變細（文字型 PDF 本來已經好細）；文字抽取只讀文字層，掃描版要 OCR；中文浮水印／加註會以圖片方式貼入，保證顯示正確。</p>
+  <p><span data-i18n="poweredBy">PDF 引擎：pdf-lib 1.17.1（MIT 開源授權，內嵌喺呢個檔案，唔使上網載入）</span> · v1.0.0</p>
+</footer>
+</div>
+
+<script>/*__PDFLIB__*/</script>
+<script>/*__CORE__*/</script>
+<script>
+'use strict';
+/* ================= i18n ================= */
+var I18N = {
+'zh-TW':{title:'PDF百寶箱',tagline:'合併、分割、簽名、壓縮……全部喺你部裝置入面完成，檔案唔會上傳去任何伺服器。',privacyBadge:'🔒 本機處理 · 唔上傳 · 斷網可用',mode:'模式',modeSimple:'一般模式',modeAdv:'進階模式',language:'語言',fontSize:'字體',fontNormal:'標準',fontLarge:'大',fontXL:'特大（長者）',highContrast:'高對比',reduceMotion:'減少動畫',clearTemp:'一鍵清除暫存',step1:'第 1 步：揀用途',step2:'第 2 步：加入檔案',step3:'第 3 步：一鍵完成下載',chooseTool:'揀你想做嘅事',dropHere:'將檔案拖到呢度，或者撳掣揀檔案',dropHint:'檔案只會留喺呢個分頁嘅記憶體，唔會上傳、唔會儲存內容。',pickFiles:'揀檔案',run:'一鍵完成',extractedText:'抽取到嘅文字',copy:'複製文字',downloadTxt:'下載 .txt',batchTitle:'批量處理（進階）',batchDesc:'將上面揀好嘅工具同設定，一次過套用到已加入嘅每個 PDF（合併同圖片轉 PDF 除外），逐個產生下載連結。',batchRun:'批量套用',tplTitle:'範本（進階）',tplDesc:'儲存常用設定（例如浮水印文字、頁碼格式），下次一撳套用。範本只存設定，唔存檔案內容。',tplName:'範本名稱',tplSave:'儲存目前設定做範本',histTitle:'歷史紀錄（進階）',histDesc:'只記工具、檔名、時間同大小，唔記檔案內容；只存呢部裝置。',histClear:'清除歷史',aiTitle:'OCR／AI 助手（可選，唔使都用到）',aiHonest:'誠實講明：掃描版 PDF 冇文字層，本工具唔會扮識 OCR；Word／Excel 互轉亦唔做。需要 OCR、摘要或翻譯抽取文字時，可自帶 AI Key（最多 5 個），免費優先；亦可用本機 Ollama／LM Studio，完全唔上傳。冇 Key 時上面所有本機功能照常可用。',addKey:'加一個 AI Key（最多 5 個）',keyRemember:'記住 Key（存喺呢部裝置；唔勾就只存今次瀏覽）',keySafety:'Key 只存你部裝置，絕不上傳去我哋伺服器（根本冇伺服器）；用 AI 時文字會直連你揀嘅供應商，費用自付。唔好將 Key 貼去聊天或畀其他人。',aiPromptLabel:'用 AI 處理上面抽取到嘅文字（摘要／翻譯／整理）',aiRun:'用第一個 Key 執行',adDemo:'廣告示範位（未接真廣告；付費版將會冇廣告。長者特大字模式自動隱藏。）',adClose:'關閉',honestLimits:'誠實限制：加密／損壞 PDF 會如實報錯，唔會破解密碼；壓縮唔保證變細（文字型 PDF 本來已經好細）；文字抽取只讀文字層，掃描版要 OCR；中文浮水印／加註會以圖片方式貼入，保證顯示正確。',poweredBy:'PDF 引擎：pdf-lib 1.17.1（MIT 開源授權，內嵌喺呢個檔案，唔使上網載入）',
+tool_merge:'合併 PDF',tool_merge_d:'將幾個 PDF 按次序合成一個',tool_split:'分割／抽頁',tool_split_d:'揀頁面範圍，抽出或分段',tool_pages:'刪頁／重排／旋轉',tool_pages_d:'逐頁預覽卡：刪、移位、轉向',tool_stamp:'加頁碼／浮水印',tool_stamp_d:'頁碼格式、位置、浮水印文字',tool_sign:'填表加註／簽名',tool_sign_d:'打字貼入，或畫簽名貼上指定頁',tool_img2pdf:'圖片轉 PDF',tool_img2pdf_d:'JPG／PNG／其他圖片合成 PDF',tool_extract:'抽取文字',tool_extract_d:'讀取文字層，複製或下載 .txt',tool_compress:'壓縮 PDF',tool_compress_d:'重寫壓縮＋圖片降質選項，唔保證變細',
+remove:'移除',up:'上移',down:'下移',pages:'頁',needFiles:'請先加入檔案。',need2:'合併最少要 2 個 PDF。',working:'處理緊……',done:'完成！撳下面連結下載。',download:'下載',errPrefix:'出咗問題：',errEncrypted:'呢個 PDF 有加密保護，本工具唔會破解。請用你有權限嘅軟件先解鎖。',errNotPdf:'有檔案唔係 PDF，請檢查。',errRange:'頁面範圍唔正確，請用例如 1-3,5 嘅格式，唔好超出總頁數。',errGeneric:'處理失敗，檔案可能損壞或太大。',cleared:'已清除暫存：檔案、歷史同 Key 已由呢部裝置移除（設定保留）。',copied:'已複製。',
+optSplitRange:'頁面範圍',optSplitRangeHint:'例如 1-3,5 抽出呢幾頁；用分號分段：1-2;3-4 會出兩個檔。留空＝每頁一個檔。',optRotateDeg:'旋轉角度（套用到全部頁）',optPageTpl:'頁碼格式',optPageTplHint:'{n}=頁碼，{total}=總頁數，例如「第 {n} / {total} 頁」',optPagePos:'頁碼位置',posBottomCenter:'底部中間',posBottomRight:'底部右邊',posBottomLeft:'底部左邊',posTopCenter:'頂部中間',posTopRight:'頂部右邊',optPageStart:'起始頁碼',optSkipFirst:'第一頁唔加頁碼（封面）',optWatermark:'浮水印文字（留空＝唔加）',optWatermarkHint:'例如「副本」「DRAFT」；中文會以圖片貼入。',optWmOpacity:'浮水印透明度（0–1，細啲即係淡啲）',optAnnotText:'要貼入嘅文字（填表／加註）',optAnnotPage:'貼去第幾頁',optAnnotX:'左右位置（0=最左，100=最右）',optAnnotY:'上下位置（0=最底，100=最頂）',optAnnotSize:'文字大小',sigTitle:'或者畫簽名',sigClear:'清除簽名',sigHint:'用手指或滑鼠喺上面畫簽名，會貼去上面揀嘅頁同位置。',optImgPage:'頁面大小',imgA4:'A4（自動橫直）',imgFit:'跟圖片大小',optCompressLevel:'壓縮方式',compLight:'輕量重寫（唔損質素）',compStrong:'強力：重寫＋圖片降質（質素會下降）',compNote:'誠實提示：文字型 PDF 壓縮空間好細，有機會唔細反大；咁嘅情況我哋會保留原檔畀你下載。',optQuality:'圖片質素（10–90，細啲即係細檔啲）',
+pageCard:'第 {n} 頁',pageDeleted:'已刪',delPage:'刪除',undoDel:'還原',rotPage:'旋轉90°',noTextSnippet:'（冇文字層／掃描頁）',applyPages:'套用刪頁／重排／旋轉',
+resultSize:'原檔 {a} → 新檔 {b}（{pct}%）',keptOriginal:'新檔冇變細，已保留原檔。',extractEmpty:'抽唔到文字：呢個 PDF 可能係掃描版（冇文字層），需要 OCR（見進階 AI 助手）或者本身係圖片。',extractDone:'抽取完成，共 {n} 頁。',batchDone:'批量完成 {n} 個檔。',batchSkip:'批量唔適用於合併／圖片轉 PDF，請揀其他工具。',tplSaved:'範本已儲存。',tplApply:'套用',tplDelete:'刪除',histEmpty:'未有紀錄。',keyProvider:'供應商',keyLabel:'Key／本機地址',keyModel:'模型',keyTest:'測試連線',keyRemove:'移除',keyTesting:'測試緊……',keyOk:'連線成功。',keyFail:'連線失敗：',aiNeedText:'請先抽取文字，或者先加 Key。',aiWorking:'AI 處理緊……',aiFail:'AI 失敗：',guideFree:'免費優先',guideLocal:'完全本機',applySteps:'申請步驟',providerNote:'免費額度同條款以供應商官網為準；額度用完就降級返本機功能，唔會彈付費升級。'},
+'zh-CN':{title:'PDF百寶箱',tagline:'合并、分割、签名、压缩……全部在你的设备里完成，文件不会上传到任何服务器。',privacyBadge:'🔒 本机处理 · 不上传 · 断网可用',mode:'模式',modeSimple:'一般模式',modeAdv:'进阶模式',language:'语言',fontSize:'字体',fontNormal:'标准',fontLarge:'大',fontXL:'特大（长者）',highContrast:'高对比',reduceMotion:'减少动画',clearTemp:'一键清除暂存',step1:'第 1 步：选用途',step2:'第 2 步：加入文件',step3:'第 3 步：一键完成下载',chooseTool:'选你想做的事',dropHere:'将文件拖到这里，或者按按钮选文件',dropHint:'文件只会留在当前页面的内存，不会上传、不会储存内容。',pickFiles:'选文件',run:'一键完成',extractedText:'抽取到的文字',copy:'复制文字',downloadTxt:'下载 .txt',batchTitle:'批量处理（进阶）',batchDesc:'将上面选好的工具和设置，一次套用到每个已加入的 PDF（合并和图片转 PDF 除外），逐个产生下载链接。',batchRun:'批量套用',tplTitle:'范本（进阶）',tplDesc:'储存常用设置（例如浮水印文字、页码格式），下次一按套用。范本只存设置，不存文件内容。',tplName:'范本名称',tplSave:'储存当前设置为范本',histTitle:'历史记录（进阶）',histDesc:'只记工具、文件名、时间和大小，不记文件内容；只存这部设备。',histClear:'清除历史',aiTitle:'OCR／AI 助手（可选，不用也能用）',aiHonest:'诚实说明：扫描版 PDF 没有文字层，本工具不会假装会 OCR；Word／Excel 互转也不做。需要 OCR、摘要或翻译抽取文字时，可自带 AI Key（最多 5 个），免费优先；也可用本机 Ollama／LM Studio，完全不上传。没有 Key 时上面所有本机功能照常可用。',addKey:'加一个 AI Key（最多 5 个）',keyRemember:'记住 Key（存在这部设备；不勾选只存本次浏览）',keySafety:'Key 只存你的设备，绝不上传到我们的服务器（根本没有服务器）；用 AI 时文字会直连你选的供应商，费用自付。不要把 Key 贴到聊天或给其他人。',aiPromptLabel:'用 AI 处理上面抽取到的文字（摘要／翻译／整理）',aiRun:'用第一个 Key 执行',adDemo:'广告示范位（未接真广告；付费版将没有广告。长者特大字模式自动隐藏。）',adClose:'关闭',honestLimits:'诚实限制：加密／损坏 PDF 会如实报错，不会破解密码；压缩不保证变小（文字型 PDF 本来已经很小）；文字抽取只读文字层，扫描版要 OCR；中文浮水印／加注会以图片方式贴入，保证显示正确。',poweredBy:'PDF 引擎：pdf-lib 1.17.1（MIT 开源授权，内嵌在这个文件，不用上网载入）',
+tool_merge:'合并 PDF',tool_merge_d:'将几个 PDF 按次序合成一个',tool_split:'分割／抽页',tool_split_d:'选页面范围，抽出或分段',tool_pages:'删页／重排／旋转',tool_pages_d:'逐页预览卡：删、移位、转向',tool_stamp:'加页码／浮水印',tool_stamp_d:'页码格式、位置、浮水印文字',tool_sign:'填表加注／签名',tool_sign_d:'打字贴入，或画签名贴到指定页',tool_img2pdf:'图片转 PDF',tool_img2pdf_d:'JPG／PNG／其他图片合成 PDF',tool_extract:'抽取文字',tool_extract_d:'读取文字层，复制或下载 .txt',tool_compress:'压缩 PDF',tool_compress_d:'重写压缩＋图片降质选项，不保证变小',
+remove:'移除',up:'上移',down:'下移',pages:'页',needFiles:'请先加入文件。',need2:'合并最少要 2 个 PDF。',working:'处理中……',done:'完成！按下面链接下载。',download:'下载',errPrefix:'出了问题：',errEncrypted:'这个 PDF 有加密保护，本工具不会破解。请用你有权限的软件先解锁。',errNotPdf:'有文件不是 PDF，请检查。',errRange:'页面范围不正确，请用例如 1-3,5 的格式，不要超出总页数。',errGeneric:'处理失败，文件可能损坏或太大。',cleared:'已清除暂存：文件、历史和 Key 已从这部设备移除（设置保留）。',copied:'已复制。',
+optSplitRange:'页面范围',optSplitRangeHint:'例如 1-3,5 抽出这几页；用分号分段：1-2;3-4 会出两个文件。留空＝每页一个文件。',optRotateDeg:'旋转角度（套用到全部页）',optPageTpl:'页码格式',optPageTplHint:'{n}=页码，{total}=总页数，例如「第 {n} / {total} 页」',optPagePos:'页码位置',posBottomCenter:'底部中间',posBottomRight:'底部右边',posBottomLeft:'底部左边',posTopCenter:'顶部中间',posTopRight:'顶部右边',optPageStart:'起始页码',optSkipFirst:'第一页不加页码（封面）',optWatermark:'浮水印文字（留空＝不加）',optWatermarkHint:'例如「副本」「DRAFT」；中文会以图片贴入。',optWmOpacity:'浮水印透明度（0–1，小一点更淡）',optAnnotText:'要贴入的文字（填表／加注）',optAnnotPage:'贴到第几页',optAnnotX:'左右位置（0=最左，100=最右）',optAnnotY:'上下位置（0=最底，100=最顶）',optAnnotSize:'文字大小',sigTitle:'或者画签名',sigClear:'清除签名',sigHint:'用手指或鼠标在上面画签名，会贴到上面选的页和位置。',optImgPage:'页面大小',imgA4:'A4（自动横竖）',imgFit:'跟图片大小',optCompressLevel:'压缩方式',compLight:'轻量重写（不损质量）',compStrong:'强力：重写＋图片降质（质量会下降）',compNote:'诚实提示：文字型 PDF 压缩空间很小，有机会不小反大；这种情况我们会保留原文件给你下载。',optQuality:'图片质量（10–90，小一点文件更小）',
+pageCard:'第 {n} 页',pageDeleted:'已删',delPage:'删除',undoDel:'还原',rotPage:'旋转90°',noTextSnippet:'（没有文字层／扫描页）',applyPages:'套用删页／重排／旋转',
+resultSize:'原文件 {a} → 新文件 {b}（{pct}%）',keptOriginal:'新文件没有变小，已保留原文件。',extractEmpty:'抽不到文字：这个 PDF 可能是扫描版（没有文字层），需要 OCR（见进阶 AI 助手）或者本身是图片。',extractDone:'抽取完成，共 {n} 页。',batchDone:'批量完成 {n} 个文件。',batchSkip:'批量不适用于合并／图片转 PDF，请选其他工具。',tplSaved:'范本已储存。',tplApply:'套用',tplDelete:'删除',histEmpty:'未有记录。',keyProvider:'供应商',keyLabel:'Key／本机地址',keyModel:'模型',keyTest:'测试连线',keyRemove:'移除',keyTesting:'测试中……',keyOk:'连线成功。',keyFail:'连线失败：',aiNeedText:'请先抽取文字，或者先加 Key。',aiWorking:'AI 处理中……',aiFail:'AI 失败：',guideFree:'免费优先',guideLocal:'完全本机',applySteps:'申请步骤',providerNote:'免费额度与条款以供应商官网为准；额度用完就降级回本机功能，不会弹付费升级。'},
+en:{title:'PDF One-Stop Tools',tagline:'Merge, split, sign, compress… all done on your device. Files are never uploaded to any server.',privacyBadge:'🔒 On-device · No upload · Works offline',mode:'Mode',modeSimple:'Simple mode',modeAdv:'Advanced mode',language:'Language',fontSize:'Font',fontNormal:'Standard',fontLarge:'Large',fontXL:'Extra large (seniors)',highContrast:'High contrast',reduceMotion:'Reduce motion',clearTemp:'Clear temporary data',step1:'Step 1: Choose a task',step2:'Step 2: Add files',step3:'Step 3: Done & download',chooseTool:'What would you like to do?',dropHere:'Drag files here, or tap to choose files',dropHint:'Files stay only in this tab’s memory. Nothing is uploaded or stored.',pickFiles:'Choose files',run:'Do it',extractedText:'Extracted text',copy:'Copy text',downloadTxt:'Download .txt',batchTitle:'Batch processing (advanced)',batchDesc:'Apply the selected tool and settings to every added PDF at once (except merge and images-to-PDF), producing one download link each.',batchRun:'Apply to all',tplTitle:'Templates (advanced)',tplDesc:'Save frequent settings (e.g. watermark text, page-number format) and re-apply in one tap. Templates store settings only, never file content.',tplName:'Template name',tplSave:'Save current settings as template',histTitle:'History (advanced)',histDesc:'Records tool, file name, time and size only — never file content. Stored on this device only.',histClear:'Clear history',aiTitle:'OCR / AI assistant (optional)',aiHonest:'Honestly: scanned PDFs have no text layer and this tool does not pretend to do OCR; Word/Excel conversion is not offered either. For OCR, summaries or translation of extracted text, bring your own AI key (up to 5), free options first; or use local Ollama / LM Studio with zero upload. Without a key, all on-device tools above still work.',addKey:'Add an AI key (max 5)',keyRemember:'Remember keys on this device (otherwise this session only)',keySafety:'Keys stay on your device and are never uploaded to us (there is no server). When you use AI, text goes directly to your chosen provider at your cost. Never paste keys into chat or share them.',aiPromptLabel:'Use AI on the extracted text above (summarise / translate / tidy)',aiRun:'Run with first key',adDemo:'Ad placeholder (no real ads yet; paid version will be ad-free. Auto-hidden in extra-large font mode.)',adClose:'Close',honestLimits:'Honest limits: encrypted/corrupt PDFs produce a clear error — we do not crack passwords; compression cannot guarantee a smaller file (text PDFs are already small); text extraction reads the text layer only, scans need OCR; Chinese watermarks/annotations are placed as images so they display correctly.',poweredBy:'PDF engine: pdf-lib 1.17.1 (MIT open-source licence, embedded in this file, no network load)',
+tool_merge:'Merge PDFs',tool_merge_d:'Combine several PDFs in order',tool_split:'Split / extract pages',tool_split_d:'Pick page ranges or split into parts',tool_pages:'Delete / reorder / rotate',tool_pages_d:'Per-page cards: delete, move, rotate',tool_stamp:'Page numbers / watermark',tool_stamp_d:'Number format, position, watermark text',tool_sign:'Fill text / sign',tool_sign_d:'Type text in, or draw a signature onto a page',tool_img2pdf:'Images to PDF',tool_img2pdf_d:'Combine JPG/PNG/other images into a PDF',tool_extract:'Extract text',tool_extract_d:'Read the text layer; copy or download .txt',tool_compress:'Compress PDF',tool_compress_d:'Rewrite + optional image quality reduction; no size guarantee',
+remove:'Remove',up:'Move up',down:'Move down',pages:'pages',needFiles:'Please add files first.',need2:'Merging needs at least 2 PDFs.',working:'Working…',done:'Done! Download below.',download:'Download',errPrefix:'Something went wrong: ',errEncrypted:'This PDF is password-protected and we will not crack it. Unlock it first with software you are authorised to use.',errNotPdf:'One file is not a PDF. Please check.',errRange:'Invalid page range. Use e.g. 1-3,5 and stay within the page count.',errGeneric:'Processing failed — the file may be corrupt or too large.',cleared:'Temporary data cleared: files, history and keys removed from this device (settings kept).',copied:'Copied.',
+optSplitRange:'Page range',optSplitRangeHint:'e.g. 1-3,5 extracts those pages; semicolons make separate files: 1-2;3-4. Empty = one file per page.',optRotateDeg:'Rotation (all pages)',optPageTpl:'Page-number format',optPageTplHint:'{n}=page, {total}=total, e.g. "Page {n} / {total}"',optPagePos:'Position',posBottomCenter:'Bottom centre',posBottomRight:'Bottom right',posBottomLeft:'Bottom left',posTopCenter:'Top centre',posTopRight:'Top right',optPageStart:'Start number',optSkipFirst:'No number on first page (cover)',optWatermark:'Watermark text (empty = none)',optWatermarkHint:'e.g. "COPY" / "DRAFT"; Chinese is placed as an image.',optWmOpacity:'Watermark opacity (0–1, lower = fainter)',optAnnotText:'Text to place (form filling / note)',optAnnotPage:'Place on page',optAnnotX:'Horizontal position (0=left, 100=right)',optAnnotY:'Vertical position (0=bottom, 100=top)',optAnnotSize:'Text size',sigTitle:'Or draw a signature',sigClear:'Clear signature',sigHint:'Draw with finger or mouse; it is placed on the page/position chosen above.',optImgPage:'Page size',imgA4:'A4 (auto orientation)',imgFit:'Fit image size',optCompressLevel:'Compression method',compLight:'Light rewrite (lossless)',compStrong:'Strong: rewrite + image quality reduction (quality drops)',compNote:'Honest note: text PDFs have little room to shrink and may even grow; in that case we keep the original for download.',optQuality:'Image quality (10–90, lower = smaller)',
+pageCard:'Page {n}',pageDeleted:'Deleted',delPage:'Delete',undoDel:'Restore',rotPage:'Rotate 90°',noTextSnippet:'(no text layer / scanned page)',applyPages:'Apply delete / reorder / rotate',
+resultSize:'Original {a} → new {b} ({pct}%)',keptOriginal:'The new file was not smaller, so the original is kept.',extractEmpty:'No text found: this PDF may be a scan (no text layer) needing OCR (see advanced AI assistant), or image-only.',extractDone:'Extraction complete, {n} pages.',batchDone:'Batch complete: {n} files.',batchSkip:'Batch does not apply to merge / images-to-PDF. Choose another tool.',tplSaved:'Template saved.',tplApply:'Apply',tplDelete:'Delete',histEmpty:'No records yet.',keyProvider:'Provider',keyLabel:'Key / local address',keyModel:'Model',keyTest:'Test connection',keyRemove:'Remove',keyTesting:'Testing…',keyOk:'Connection OK.',keyFail:'Connection failed: ',aiNeedText:'Extract text first, or add a key first.',aiWorking:'AI working…',aiFail:'AI failed: ',guideFree:'Free first',guideLocal:'Fully local',applySteps:'How to apply',providerNote:'Free quotas and terms are set by each provider; when quota runs out the tool falls back to on-device features — no paid-upgrade popups.'}
+};
+var lang = localStorage.getItem('pdftools-lang') || 'zh-TW';
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N['zh-TW'][k] || k; }
+function fmt(s, o){ return s.replace(/\{(\w+)\}/g, function(m,k){ return o[k]!=null?o[k]:m; }); }
+
+/* ================= State ================= */
+var TOOLS = [
+ {id:'merge',icon:'🧩',simple:true,accept:'application/pdf'},
+ {id:'split',icon:'✂️',simple:true,accept:'application/pdf'},
+ {id:'compress',icon:'🗜️',simple:true,accept:'application/pdf'},
+ {id:'img2pdf',icon:'🖼️',simple:true,accept:'image/*'},
+ {id:'stamp',icon:'🔢',simple:true,accept:'application/pdf'},
+ {id:'sign',icon:'✍️',simple:true,accept:'application/pdf'},
+ {id:'pages',icon:'🗂️',simple:false,accept:'application/pdf'},
+ {id:'extract',icon:'📝',simple:false,accept:'application/pdf'}
+];
+var state = { tool:'merge', mode: localStorage.getItem('pdftools-mode')||'simple', files:[], pageState:null, sigDirty:false };
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function setStatus(msg, cls){ var el=$('status'); el.hidden=false; el.textContent=msg; el.className='status '+(cls||''); }
+function errMsg(e){
+  var m=String(e&&e.message||e);
+  if(m.indexOf('encrypted')>=0) return t('errEncrypted');
+  if(m.indexOf('not-pdf')>=0) return t('errNotPdf');
+  if(/range|empty-range|bad-range/.test(m)) return t('errRange');
+  if(m.indexOf('need-2')>=0) return t('need2');
+  return t('errGeneric')+' ('+m+')';
+}
+function addHistory(tool,name,size){
+  try{
+    var h=JSON.parse(localStorage.getItem('pdftools-history')||'[]');
+    h.unshift({tool:tool,name:name,size:size,time:new Date().toISOString()});
+    localStorage.setItem('pdftools-history',JSON.stringify(h.slice(0,50)));
+  }catch(e){}
+  renderHistory();
+}
+function downloadLink(bytes,name,label){
+  var blob=new Blob([bytes],{type:'application/pdf'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; a.className='dl';
+  a.textContent='⬇ '+(label||t('download'))+' '+name+' ('+PdfCore.humanSize(bytes.length)+')';
+  return a;
+}
+function baseName(name){ return name.replace(/\.[^.]+$/,''); }
+
+/* ================= Rendering ================= */
+function renderTools(){
+  var grid=$('toolGrid'); grid.innerHTML='';
+  TOOLS.forEach(function(tool){
+    if(state.mode==='simple' && !tool.simple) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='tool-card'; b.setAttribute('aria-pressed', state.tool===tool.id?'true':'false');
+    b.innerHTML='<span class="icon" aria-hidden="true">'+tool.icon+'</span><span class="t">'+esc(t('tool_'+tool.id))+'</span><span class="d">'+esc(t('tool_'+tool.id+'_d'))+'</span>';
+    b.onclick=function(){ state.tool=tool.id; renderTools(); renderWork(); };
+    grid.appendChild(b);
+  });
+  // if current tool hidden in simple mode, fall back
+  var cur=TOOLS.filter(function(x){return x.id===state.tool;})[0];
+  if(state.mode==='simple' && cur && !cur.simple){ state.tool='merge'; renderTools(); }
+}
+function optField(id,label,hint,inner){
+  return '<div><label for="'+id+'">'+esc(label)+(hint?' <span class="hint">'+esc(hint)+'</span>':'')+'</label>'+inner+'</div>';
+}
+function renderOpts(){
+  var a=$('optsArea'), tool=state.tool, html='';
+  if(tool==='split'){
+    html='<div class="opts">'+optField('optSplitRange',t('optSplitRange'),t('optSplitRangeHint'),'<input type="text" id="optSplitRange" placeholder="1-3,5">')+'</div>';
+  } else if(tool==='stamp'){
+    html='<div class="opts">'
+      +optField('optPageTpl',t('optPageTpl'),t('optPageTplHint'),'<input type="text" id="optPageTpl" value="{n} / {total}">')
+      +optField('optPagePos',t('optPagePos'),'', '<select id="optPagePos"><option value="bottom-center">'+esc(t('posBottomCenter'))+'</option><option value="bottom-right">'+esc(t('posBottomRight'))+'</option><option value="bottom-left">'+esc(t('posBottomLeft'))+'</option><option value="top-center">'+esc(t('posTopCenter'))+'</option><option value="top-right">'+esc(t('posTopRight'))+'</option></select>')
+      +optField('optPageStart',t('optPageStart'),'', '<input type="number" id="optPageStart" value="1" min="0">')
+      +optField('optWatermark',t('optWatermark'),t('optWatermarkHint'),'<input type="text" id="optWatermark" placeholder="DRAFT">')
+      +optField('optWmOpacity',t('optWmOpacity'),'', '<input type="number" id="optWmOpacity" value="0.18" min="0.03" max="0.9" step="0.01">')
+      +'<div><label><input type="checkbox" id="optSkipFirst"> '+esc(t('optSkipFirst'))+'</label></div>'
+      +'</div>';
+  } else if(tool==='sign'){
+    html='<div class="opts">'
+      +optField('optAnnotText',t('optAnnotText'),'', '<input type="text" id="optAnnotText">')
+      +optField('optAnnotPage',t('optAnnotPage'),'', '<input type="number" id="optAnnotPage" value="1" min="1">')
+      +optField('optAnnotX',t('optAnnotX'),'', '<input type="number" id="optAnnotX" value="10" min="0" max="90">')
+      +optField('optAnnotY',t('optAnnotY'),'', '<input type="number" id="optAnnotY" value="10" min="0" max="95">')
+      +optField('optAnnotSize',t('optAnnotSize'),'', '<input type="number" id="optAnnotSize" value="16" min="8" max="72">')
+      +'</div><h3>'+esc(t('sigTitle'))+'</h3><p style="color:var(--muted)">'+esc(t('sigHint'))+'</p>'
+      +'<canvas id="sigPad" width="640" height="220" aria-label="signature"></canvas>'
+      +'<p><button type="button" id="sigClear">'+esc(t('sigClear'))+'</button></p>';
+  } else if(tool==='img2pdf'){
+    html='<div class="opts">'+optField('optImgPage',t('optImgPage'),'', '<select id="optImgPage"><option value="a4">'+esc(t('imgA4'))+'</option><option value="fit">'+esc(t('imgFit'))+'</option></select>')+'</div>';
+  } else if(tool==='compress'){
+    html='<div class="opts">'
+      +optField('optCompressLevel',t('optCompressLevel'),t('compNote'), '<select id="optCompressLevel"><option value="light">'+esc(t('compLight'))+'</option><option value="strong">'+esc(t('compStrong'))+'</option></select>')
+      +optField('optQuality',t('optQuality'),'', '<input type="number" id="optQuality" value="55" min="10" max="90">')
+      +'</div>';
+  } else if(tool==='pages'){
+    html='<div class="opts">'+optField('optRotateDeg',t('optRotateDeg'),'', '<select id="optRotateDeg"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>')+'</div>';
+  }
+  a.innerHTML=html;
+  if(tool==='sign') initSigPad();
+}
+function renderWork(){
+  $('workTitle').textContent=t('tool_'+state.tool);
+  $('workDesc').textContent=t('tool_'+state.tool+'_d');
+  var tool=TOOLS.filter(function(x){return x.id===state.tool;})[0];
+  $('fileInput').accept=tool.accept;
+  $('fileInput').multiple = true;
+  renderOpts(); renderFiles(); renderPageCards();
+}
+function renderFiles(){
+  var ul=$('fileList'); ul.innerHTML='';
+  state.files.forEach(function(f,i){
+    var li=document.createElement('li');
+    var info=f.name+' · '+PdfCore.humanSize(f.bytes.length)+(f.pageCount?(' · '+f.pageCount+' '+t('pages')):'');
+    li.innerHTML='<span>'+esc(info)+'</span>';
+    var btns=document.createElement('span');
+    [['↑',t('up'),function(){state.files=PdfCore.moveItem(state.files,i,i-1);renderFiles();}],
+     ['↓',t('down'),function(){state.files=PdfCore.moveItem(state.files,i,i+1);renderFiles();}],
+     ['✕',t('remove'),function(){state.files.splice(i,1);state.pageState=null;renderFiles();renderPageCards();}]
+    ].forEach(function(cfg){
+      var b=document.createElement('button'); b.type='button'; b.textContent=cfg[0]; b.setAttribute('aria-label',cfg[1]+' '+f.name); b.title=cfg[1]; b.onclick=cfg[2]; btns.appendChild(b);
+    });
+    li.appendChild(btns); ul.appendChild(li);
+  });
+}
+async function renderPageCards(){
+  var area=$('pageArea'); area.innerHTML='';
+  if(state.tool!=='pages' || !state.files.length) return;
+  var f=state.files[0];
+  if(!state.pageState || state.pageState.file!==f){
+    try{
+      var infos=await PdfCore.pageInfos(f.bytes);
+      var texts=[];
+      try{ texts=await PdfCore.extractText(f.bytes); }catch(e){}
+      state.pageState={file:f, order:infos.map(function(x){return x.index;}), deleted:{}, rotations:{}, infos:infos, texts:texts};
+    }catch(e){ setStatus(t('errPrefix')+errMsg(e),'err'); return; }
+  }
+  var ps=state.pageState;
+  var grid=document.createElement('div'); grid.className='pagegrid';
+  ps.order.forEach(function(origIdx,pos){
+    var info=ps.infos[origIdx];
+    var card=document.createElement('div');
+    card.className='pagecard'+(ps.deleted[origIdx]?' deleted':'');
+    var snippet=(ps.texts[origIdx]||'').slice(0,80) || t('noTextSnippet');
+    card.innerHTML='<div class="pn">'+esc(fmt(t('pageCard'),{n:origIdx+1}))+(ps.deleted[origIdx]?' · '+esc(t('pageDeleted')):'')+'</div>'
+      +'<div>'+info.width+'×'+info.height+'pt · '+((info.rotation+(ps.rotations[origIdx]||0))%360)+'°</div>'
+      +'<div class="snippet">'+esc(snippet)+'</div>';
+    var row=document.createElement('div'); row.className='row';
+    function mk(label,fn){ var b=document.createElement('button'); b.type='button'; b.textContent=label; b.setAttribute('aria-label',label+' '+(origIdx+1)); b.onclick=fn; row.appendChild(b); }
+    mk('↑',function(){ ps.order=PdfCore.moveItem(ps.order,pos,pos-1); renderPageCards(); });
+    mk('↓',function(){ ps.order=PdfCore.moveItem(ps.order,pos,pos+1); renderPageCards(); });
+    mk(t('rotPage'),function(){ ps.rotations[origIdx]=((ps.rotations[origIdx]||0)+90)%360; renderPageCards(); });
+    mk(ps.deleted[origIdx]?t('undoDel'):t('delPage'),function(){ ps.deleted[origIdx]=!ps.deleted[origIdx]; renderPageCards(); });
+    card.appendChild(row); grid.appendChild(card);
+  });
+  area.appendChild(grid);
+}
+function applyI18n(){
+  document.documentElement.lang = lang==='zh-CN'?'zh-Hans':(lang==='en'?'en':'zh-Hant-HK');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent=t(el.getAttribute('data-i18n')); });
+  renderTools(); renderWork(); renderProviders(); renderKeys(); renderTemplates(); renderHistory();
+}
+
+/* ================= File intake ================= */
+async function addFiles(fileList){
+  for(var i=0;i<fileList.length;i++){
+    var file=fileList[i];
+    var bytes=new Uint8Array(await file.arrayBuffer());
+    var entry={name:file.name,bytes:bytes,type:file.type,pageCount:0};
+    if(PdfCore.isPdfBytes(bytes)){
+      try{ entry.pageCount=await PdfCore.pageCount(bytes); }
+      catch(e){ setStatus(t('errPrefix')+file.name+': '+errMsg(e),'err'); continue; }
+    }
+    state.files.push(entry);
+  }
+  state.pageState=null; renderFiles(); renderPageCards();
+}
+
+/* ================= Canvas helpers (CJK text / signature / images) ================= */
+function textToPng(text,size,color){
+  return new Promise(function(resolve){
+    var scale=3, pad=8;
+    var c=document.createElement('canvas'); var ctx=c.getContext('2d');
+    var font='700 '+(size*scale)+'px "PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif';
+    ctx.font=font;
+    c.width=Math.ceil(ctx.measureText(text).width)+pad*2;
+    c.height=Math.ceil(size*scale*1.4)+pad*2;
+    ctx=c.getContext('2d'); ctx.font=font; ctx.fillStyle=color||'#1e2a2e'; ctx.textBaseline='middle';
+    ctx.fillText(text,pad,c.height/2);
+    c.toBlob(async function(blob){
+      resolve({png:new Uint8Array(await blob.arrayBuffer()),width:c.width/scale,height:c.height/scale});
+    },'image/png');
+  });
+}
+function initSigPad(){
+  var c=$('sigPad'); if(!c) return;
+  var ctx=c.getContext('2d'); ctx.lineWidth=3; ctx.lineCap='round'; ctx.strokeStyle='#14337f';
+  var drawing=false,last=null; state.sigDirty=false;
+  function pos(e){ var r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}; }
+  c.addEventListener('pointerdown',function(e){ drawing=true; last=pos(e); c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove',function(e){ if(!drawing)return; var p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; state.sigDirty=true; });
+  c.addEventListener('pointerup',function(){ drawing=false; });
+  $('sigClear').onclick=function(){ ctx.clearRect(0,0,c.width,c.height); state.sigDirty=false; };
+}
+async function imageFileToEmbeddable(f){
+  if(f.type==='image/jpeg') return {bytes:f.bytes,type:'jpg'};
+  if(f.type==='image/png') return {bytes:f.bytes,type:'png'};
+  // other formats: decode via browser, re-encode PNG (keeps transparency)
+  var bmp=await createImageBitmap(new Blob([f.bytes],{type:f.type}));
+  var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+  c.getContext('2d').drawImage(bmp,0,0);
+  var blob=await new Promise(function(r){c.toBlob(r,'image/png');});
+  return {bytes:new Uint8Array(await blob.arrayBuffer()),type:'png'};
+}
+async function recompressJpegInBrowser(jpegBytes,w,h,quality,maxDim){
+  try{
+    var bmp=await createImageBitmap(new Blob([jpegBytes],{type:'image/jpeg'}));
+    var scale=Math.min(1,maxDim/Math.max(bmp.width,bmp.height));
+    var c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    var blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',quality);});
+    return {bytes:new Uint8Array(await blob.arrayBuffer()),width:c.width,height:c.height};
+  }catch(e){ return null; }
+}
+
+/* ================= Run tools ================= */
+function val(id){ var el=$(id); return el?el.value:''; }
+function collectSettings(){
+  return {tool:state.tool,splitRange:val('optSplitRange'),pageTpl:val('optPageTpl'),pagePos:val('optPagePos'),
+    pageStart:val('optPageStart'),watermark:val('optWatermark'),wmOpacity:val('optWmOpacity'),
+    skipFirst:!!($('optSkipFirst')&&$('optSkipFirst').checked),imgPage:val('optImgPage'),
+    compressLevel:val('optCompressLevel'),quality:val('optQuality'),rotateDeg:val('optRotateDeg')};
+}
+function applySettings(s){
+  if(s.tool){ state.tool=s.tool; if(state.mode==='simple'&&!TOOLS.filter(function(x){return x.id===s.tool;})[0].simple){setMode('adv');} renderTools(); renderWork(); }
+  var map={splitRange:'optSplitRange',pageTpl:'optPageTpl',pagePos:'optPagePos',pageStart:'optPageStart',watermark:'optWatermark',wmOpacity:'optWmOpacity',imgPage:'optImgPage',compressLevel:'optCompressLevel',quality:'optQuality',rotateDeg:'optRotateDeg'};
+  Object.keys(map).forEach(function(k){ var el=$(map[k]); if(el&&s[k]!=null&&s[k]!=='') el.value=s[k]; });
+  if($('optSkipFirst')) $('optSkipFirst').checked=!!s.skipFirst;
+}
+async function runOnFile(f, s){
+  // returns [{bytes,name}] or {textPages}
+  var tool=s.tool;
+  if(tool==='split'){
+    var total=f.pageCount||await PdfCore.pageCount(f.bytes);
+    var groups;
+    if(s.splitRange && s.splitRange.trim()) groups=PdfCore.parseSplitGroups(s.splitRange,total);
+    else groups=Array.from({length:total},function(_,i){return [i];});
+    var parts=await PdfCore.splitPdf(f.bytes,groups);
+    return parts.map(function(bytes,i){ return {bytes:bytes,name:baseName(f.name)+'-p'+groups[i].map(function(x){return x+1;}).join('_')+'.pdf'}; });
+  }
+  if(tool==='stamp'){
+    var bytes=f.bytes;
+    var tpl=s.pageTpl||'{n} / {total}';
+    if(tpl.trim()){
+      bytes=await PdfCore.addPageNumbers(bytes,{template:tpl,pos:s.pagePos||'bottom-center',start:parseInt(s.pageStart||'1',10),skipFirst:s.skipFirst,size:12},
+        function(text,size){ return textToPng(text,size,'#333333'); });
+    }
+    if(s.watermark && s.watermark.trim()){
+      var wm=s.watermark.trim(), op=parseFloat(s.wmOpacity||'0.18');
+      if(PdfCore.isAscii(wm)) bytes=await PdfCore.addWatermark(bytes,{text:wm,opacity:op});
+      else{
+        var img=await textToPng(wm,54,'#888888');
+        bytes=await PdfCore.addWatermark(bytes,{pngBytes:img.png,opacity:op});
+      }
+    }
+    return [{bytes:bytes,name:baseName(f.name)+'-stamped.pdf'}];
+  }
+  if(tool==='compress'){
+    var input=f.bytes, note='';
+    if(s.compressLevel==='strong'){
+      var q=Math.min(0.9,Math.max(0.1,(parseInt(s.quality||'55',10))/100));
+      var rec=await PdfCore.recompressImages(input,function(jb,w,h){ return recompressJpegInBrowser(jb,w,h,q,1600); });
+      if(rec.changed>0) input=rec.bytes;
+    }
+    var res=await PdfCore.compressPdf(input,{stripMeta:true});
+    var pct=res.before?Math.round((1-res.after/res.before)*1000)/10:0;
+    note=fmt(t('resultSize'),{a:PdfCore.humanSize(res.before),b:PdfCore.humanSize(res.after),pct:pct});
+    if(res.after>=f.bytes.length){
+      return [{bytes:f.bytes,name:f.name,note:note+' '+t('keptOriginal')}];
+    }
+    return [{bytes:res.bytes,name:baseName(f.name)+'-compressed.pdf',note:note}];
+  }
+  if(tool==='extract'){
+    var pages=await PdfCore.extractText(f.bytes);
+    return {textPages:pages};
+  }
+  if(tool==='pages'){
+    var deg=parseInt(s.rotateDeg||'0',10);
+    if(state.pageState && state.pageState.file===f){
+      var ps=state.pageState;
+      var order=ps.order.filter(function(i){return !ps.deleted[i];});
+      var rots={}; order.forEach(function(i){ rots[i]=((ps.rotations[i]||0)+deg)%360; });
+      var out=await PdfCore.reorderDeleteRotate(f.bytes,order,rots);
+      return [{bytes:out,name:baseName(f.name)+'-pages.pdf'}];
+    }
+    var total2=f.pageCount||await PdfCore.pageCount(f.bytes);
+    var out2=await PdfCore.rotatePages(f.bytes,Array.from({length:total2},function(_,i){return i;}),deg);
+    return [{bytes:out2,name:baseName(f.name)+'-rotated.pdf'}];
+  }
+  if(tool==='sign'){
+    var bytes2=f.bytes;
+    var pageIdx=Math.max(0,(parseInt(val('optAnnotPage')||'1',10))-1);
+    var x=Math.min(0.9,Math.max(0,(parseInt(val('optAnnotX')||'10',10))/100));
+    var y=Math.min(0.95,Math.max(0,(parseInt(val('optAnnotY')||'10',10))/100));
+    var annot=val('optAnnotText').trim();
+    if(annot){
+      var size=parseInt(val('optAnnotSize')||'16',10);
+      var img2=await textToPng(annot,size,'#1e2a2e');
+      var widthFrac=Math.min(0.85,Math.max(0.08,(img2.width*0.75)/595));
+      bytes2=await PdfCore.placePngOnPage(bytes2,img2.png,pageIdx,x,y,widthFrac);
+    }
+    if(state.sigDirty && $('sigPad')){
+      var blob=await new Promise(function(r){$('sigPad').toBlob(r,'image/png');});
+      var sigBytes=new Uint8Array(await blob.arrayBuffer());
+      bytes2=await PdfCore.placePngOnPage(bytes2,sigBytes,pageIdx,x,Math.max(0,y-0.02),0.32);
+    }
+    if(!annot && !state.sigDirty) throw new Error('empty-range');
+    return [{bytes:bytes2,name:baseName(f.name)+'-signed.pdf'}];
+  }
+  throw new Error('unknown-tool');
+}
+async function runTool(){
+  $('results').innerHTML=''; $('extractArea').hidden=true;
+  if(!state.files.length){ setStatus(t('needFiles'),'err'); return; }
+  setStatus(t('working'));
+  try{
+    var s=collectSettings();
+    if(state.tool==='merge'){
+      if(state.files.length<2){ setStatus(t('need2'),'err'); return; }
+      var merged=await PdfCore.mergePdfs(state.files.map(function(f){return f.bytes;}));
+      $('results').appendChild(downloadLink(merged,'merged.pdf'));
+      addHistory('merge','merged.pdf',merged.length);
+      setStatus(t('done'),'ok'); return;
+    }
+    if(state.tool==='img2pdf'){
+      var images=[];
+      for(var i=0;i<state.files.length;i++) images.push(await imageFileToEmbeddable(state.files[i]));
+      var pdf=await PdfCore.imagesToPdf(images,{page:s.imgPage||'a4'});
+      $('results').appendChild(downloadLink(pdf,'images.pdf'));
+      addHistory('img2pdf','images.pdf',pdf.length);
+      setStatus(t('done'),'ok'); return;
+    }
+    var f=state.files[0];
+    var out=await runOnFile(f,s);
+    if(out.textPages){
+      var joined=out.textPages.map(function(p,i){return '--- '+(i+1)+' ---\n'+p;}).join('\n\n');
+      var hasText=out.textPages.some(function(p){return p.trim();});
+      $('extractText').value=hasText?joined:'';
+      $('extractArea').hidden=false;
+      setStatus(hasText?fmt(t('extractDone'),{n:out.textPages.length}):t('extractEmpty'),hasText?'ok':'err');
+      addHistory('extract',f.name,f.bytes.length);
+      return;
+    }
+    var notes=[];
+    out.forEach(function(r){ $('results').appendChild(downloadLink(r.bytes,r.name)); if(r.note)notes.push(r.note); addHistory(state.tool,r.name,r.bytes.length); });
+    setStatus(t('done')+(notes.length?'\n'+notes.join('\n'):''),'ok');
+  }catch(e){ setStatus(t('errPrefix')+errMsg(e),'err'); }
+}
+
+/* ================= Templates / history ================= */
+function renderTemplates(){
+  var ul=$('tplList'); if(!ul)return; ul.innerHTML='';
+  var tpls=[]; try{tpls=JSON.parse(localStorage.getItem('pdftools-templates')||'[]');}catch(e){}
+  tpls.forEach(function(tpl,i){
+    var li=document.createElement('li');
+    li.innerHTML='<span>'+esc(tpl.name)+' ('+esc(t('tool_'+tpl.settings.tool)||tpl.settings.tool)+')</span>';
+    var span=document.createElement('span');
+    var a=document.createElement('button'); a.type='button'; a.textContent=t('tplApply');
+    a.onclick=function(){ applySettings(tpl.settings); };
+    var d=document.createElement('button'); d.type='button'; d.textContent=t('tplDelete');
+    d.onclick=function(){ tpls.splice(i,1); localStorage.setItem('pdftools-templates',JSON.stringify(tpls)); renderTemplates(); };
+    span.appendChild(a); span.appendChild(d); li.appendChild(span); ul.appendChild(li);
+  });
+}
+function renderHistory(){
+  var ul=$('histList'); if(!ul)return; ul.innerHTML='';
+  var h=[]; try{h=JSON.parse(localStorage.getItem('pdftools-history')||'[]');}catch(e){}
+  if(!h.length){ ul.innerHTML='<li>'+esc(t('histEmpty'))+'</li>'; return; }
+  h.forEach(function(item){
+    var li=document.createElement('li');
+    li.textContent=new Date(item.time).toLocaleString()+' · '+(t('tool_'+item.tool)||item.tool)+' · '+item.name+' · '+PdfCore.humanSize(item.size);
+    ul.appendChild(li);
+  });
+}
+
+/* ================= AI providers (free first, local included) ================= */
+var PROVIDERS=[
+ {id:'ollama',name:'Ollama（本機）',tag:'local',base:'http://localhost:11434/v1',model:'llama3.1',keyHint:'本機唔使 Key，留空即可',steps:'1. 喺 ollama.com 下載安裝（免費） 2. 終端機行 ollama pull llama3.1（模型幾 GB，留意硬碟同記憶體） 3. 保持 Ollama 運行，返嚟撳測試連線。完全本機，文字唔上傳。',url:'https://ollama.com'},
+ {id:'lmstudio',name:'LM Studio（本機）',tag:'local',base:'http://localhost:1234/v1',model:'local-model',keyHint:'本機唔使 Key，留空即可',steps:'1. 喺 lmstudio.ai 下載安裝（免費） 2. 下載一個模型並喺 Developer 分頁啟動本機伺服器 3. 返嚟撳測試連線。完全本機，文字唔上傳。',url:'https://lmstudio.ai'},
+ {id:'huggingface',name:'Hugging Face',tag:'free',base:'https://router.huggingface.co/v1',model:'meta-llama/Llama-3.1-8B-Instruct',keyHint:'hf_…',steps:'1. 喺 huggingface.co 免費註冊（唔使綁卡） 2. Settings → Access Tokens 建立 Read token 3. 貼入下面。免費額度有限。',url:'https://huggingface.co/settings/tokens'},
+ {id:'openrouter',name:'OpenRouter（有免費模型）',tag:'free',base:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.1-8b-instruct:free',keyHint:'sk-or-…',steps:'1. 喺 openrouter.ai 免費註冊 2. Keys 頁建立 Key 3. 揀標示 :free 嘅模型先唔使付費；付費模型費用自付。',url:'https://openrouter.ai/keys'},
+ {id:'custom',name:'自訂 OpenAI 相容端點',tag:'paid',base:'https://api.example.com/v1',model:'',keyHint:'你的 Key',steps:'填供應商畀你嘅 Base URL、模型名同 Key；收費以供應商為準。',url:''}
+];
+function renderProviders(){
+  var box=$('providerGuide'); if(!box)return;
+  var html='<table><tr><th>'+esc(t('keyProvider'))+'</th><th>'+esc(t('applySteps'))+'</th></tr>';
+  PROVIDERS.forEach(function(p){
+    var tag=p.tag==='local'?t('guideLocal'):(p.tag==='free'?t('guideFree'):'$');
+    html+='<tr><td><strong>'+esc(p.name)+'</strong><br>'+esc(tag)+(p.url?'<br><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a>':'')+'</td><td>'+esc(p.steps)+'</td></tr>';
+  });
+  html+='</table><p style="color:var(--muted)">'+esc(t('providerNote'))+'</p>';
+  box.innerHTML=html;
+}
+function loadKeys(){
+  try{ return JSON.parse(sessionStorage.getItem('pdftools-keys')||localStorage.getItem('pdftools-keys')||'[]'); }catch(e){ return []; }
+}
+function saveKeys(keys){
+  var remember=$('keyRemember')&&$('keyRemember').checked;
+  sessionStorage.setItem('pdftools-keys',JSON.stringify(keys));
+  if(remember) localStorage.setItem('pdftools-keys',JSON.stringify(keys));
+  else localStorage.removeItem('pdftools-keys');
+}
+function renderKeys(){
+  var box=$('keySlots'); if(!box)return;
+  var keys=loadKeys(); box.innerHTML='';
+  keys.forEach(function(k,i){
+    var div=document.createElement('div'); div.className='keyslot';
+    var opts=PROVIDERS.map(function(p){return '<option value="'+p.id+'"'+(p.id===k.provider?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');
+    div.innerHTML='<div class="opts">'
+      +'<div><label>'+esc(t('keyProvider'))+'<select data-k="provider">'+opts+'</select></label></div>'
+      +'<div><label>Base URL<input type="text" data-k="base" value="'+esc(k.base||'')+'"></label></div>'
+      +'<div><label>'+esc(t('keyModel'))+'<input type="text" data-k="model" value="'+esc(k.model||'')+'"></label></div>'
+      +'<div><label>'+esc(t('keyLabel'))+'<input type="password" data-k="key" value="'+esc(k.key||'')+'" autocomplete="off"></label></div>'
+      +'</div><button type="button" data-act="test">'+esc(t('keyTest'))+'</button> '
+      +'<button type="button" data-act="remove">'+esc(t('keyRemove'))+'</button> <span data-role="msg" aria-live="polite"></span>';
+    div.querySelectorAll('[data-k]').forEach(function(inp){
+      inp.addEventListener('change',function(){
+        var keys2=loadKeys();
+        if(inp.getAttribute('data-k')==='provider'){
+          var p=PROVIDERS.filter(function(x){return x.id===inp.value;})[0];
+          keys2[i]={provider:p.id,base:p.base,model:p.model,key:keys2[i].key||''};
+          saveKeys(keys2); renderKeys(); return;
+        }
+        keys2[i][inp.getAttribute('data-k')]=inp.value; saveKeys(keys2);
+      });
+    });
+    div.querySelector('[data-act=remove]').onclick=function(){ var k2=loadKeys(); k2.splice(i,1); saveKeys(k2); renderKeys(); };
+    div.querySelector('[data-act=test]').onclick=async function(){
+      var msg=div.querySelector('[data-role=msg]'); msg.textContent=t('keyTesting');
+      try{ await aiChat(loadKeys()[i],'Reply with OK only.'); msg.textContent=t('keyOk'); }
+      catch(e){ msg.textContent=t('keyFail')+e.message; }
+    };
+    box.appendChild(div);
+  });
+  $('addKeyBtn').disabled = keys.length>=5;
+}
+async function aiChat(k,prompt){
+  var headers={'Content-Type':'application/json'};
+  if(k.key) headers['Authorization']='Bearer '+k.key;
+  var res=await fetch(k.base.replace(/\/$/,'')+'/chat/completions',{
+    method:'POST',headers:headers,
+    body:JSON.stringify({model:k.model,messages:[{role:'user',content:prompt}]})
+  });
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  var data=await res.json();
+  return data.choices[0].message.content;
+}
+
+/* ================= Settings & events ================= */
+function setMode(m){
+  state.mode=m; localStorage.setItem('pdftools-mode',m);
+  document.body.classList.toggle('mode-simple',m==='simple');
+  $('modeSimple').setAttribute('aria-pressed',m==='simple'?'true':'false');
+  $('modeAdv').setAttribute('aria-pressed',m==='adv'?'true':'false');
+  renderTools(); renderWork();
+}
+function init(){
+  $('langSel').value=lang;
+  var font=localStorage.getItem('pdftools-font')||'';
+  $('fontSel').value=font; if(font)document.body.classList.add(font);
+  if(localStorage.getItem('pdftools-hc')==='1'){document.body.classList.add('hc');$('hcBtn').setAttribute('aria-pressed','true');}
+  if(localStorage.getItem('pdftools-motion')==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.body.classList.add('reduce-motion');$('motionBtn').setAttribute('aria-pressed','true');
+  }
+  if(localStorage.getItem('pdftools-keys')) $('keyRemember').checked=true;
+  $('langSel').onchange=function(){ lang=this.value; localStorage.setItem('pdftools-lang',lang); applyI18n(); };
+  $('fontSel').onchange=function(){
+    document.body.classList.remove('font-lg','font-xl');
+    if(this.value)document.body.classList.add(this.value);
+    localStorage.setItem('pdftools-font',this.value);
+  };
+  $('hcBtn').onclick=function(){ var on=document.body.classList.toggle('hc'); this.setAttribute('aria-pressed',on); localStorage.setItem('pdftools-hc',on?'1':'0'); };
+  $('motionBtn').onclick=function(){ var on=document.body.classList.toggle('reduce-motion'); this.setAttribute('aria-pressed',on); localStorage.setItem('pdftools-motion',on?'1':'0'); };
+  $('modeSimple').onclick=function(){setMode('simple');};
+  $('modeAdv').onclick=function(){setMode('adv');};
+  $('clearBtn').onclick=function(){
+    state.files=[]; state.pageState=null;
+    localStorage.removeItem('pdftools-history'); localStorage.removeItem('pdftools-keys');
+    sessionStorage.removeItem('pdftools-keys');
+    $('results').innerHTML=''; $('extractText').value=''; $('aiOut').value='';
+    renderFiles(); renderPageCards(); renderHistory(); renderKeys();
+    setStatus(t('cleared'),'ok');
+  };
+  $('pickBtn').onclick=function(e){ e.stopPropagation(); $('fileInput').click(); };
+  $('dropZone').onclick=function(){ $('fileInput').click(); };
+  $('dropZone').onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click();} };
+  $('fileInput').onchange=function(){ var files=Array.from(this.files); this.value=''; addFiles(files); };
+  ['dragenter','dragover'].forEach(function(ev){ $('dropZone').addEventListener(ev,function(e){e.preventDefault();this.classList.add('drag');}); });
+  ['dragleave','drop'].forEach(function(ev){ $('dropZone').addEventListener(ev,function(e){e.preventDefault();this.classList.remove('drag');}); });
+  $('dropZone').addEventListener('drop',function(e){ addFiles(e.dataTransfer.files); });
+  $('runBtn').onclick=runTool;
+  $('copyTextBtn').onclick=async function(){ await navigator.clipboard.writeText($('extractText').value); setStatus(t('copied'),'ok'); };
+  $('dlTextBtn').onclick=function(){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([$('extractText').value],{type:'text/plain;charset=utf-8'}));
+    a.download='extracted.txt'; a.click();
+  };
+  $('batchBtn').onclick=async function(){
+    var box=$('batchResults'); box.innerHTML='';
+    if(state.tool==='merge'||state.tool==='img2pdf'||state.tool==='sign'){ setStatus(t('batchSkip'),'err'); return; }
+    if(!state.files.length){ setStatus(t('needFiles'),'err'); return; }
+    setStatus(t('working'));
+    try{
+      var s=collectSettings(), count=0;
+      for(var i=0;i<state.files.length;i++){
+        var out=await runOnFile(state.files[i],s);
+        if(out.textPages){
+          var txt=out.textPages.join('\n\n');
+          var a=document.createElement('a'); a.className='dl';
+          a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+          a.download=baseName(state.files[i].name)+'.txt'; a.textContent='⬇ '+a.download;
+          box.appendChild(a); count++;
+        } else out.forEach(function(r){ box.appendChild(downloadLink(r.bytes,r.name)); count++; addHistory(state.tool,r.name,r.bytes.length); });
+      }
+      setStatus(fmt(t('batchDone'),{n:count}),'ok');
+    }catch(e){ setStatus(t('errPrefix')+errMsg(e),'err'); }
+  };
+  $('tplSave').onclick=function(){
+    var name=$('tplName').value.trim()||('Template '+new Date().toLocaleTimeString());
+    var tpls=[]; try{tpls=JSON.parse(localStorage.getItem('pdftools-templates')||'[]');}catch(e){}
+    tpls.push({name:name,settings:collectSettings()});
+    localStorage.setItem('pdftools-templates',JSON.stringify(tpls));
+    renderTemplates(); setStatus(t('tplSaved'),'ok');
+  };
+  $('histClear').onclick=function(){ localStorage.removeItem('pdftools-history'); renderHistory(); };
+  $('addKeyBtn').onclick=function(){
+    var keys=loadKeys(); if(keys.length>=5)return;
+    var p=PROVIDERS[0];
+    keys.push({provider:p.id,base:p.base,model:p.model,key:''});
+    saveKeys(keys); renderKeys();
+  };
+  $('keyRemember').onchange=function(){ saveKeys(loadKeys()); };
+  $('aiRunBtn').onclick=async function(){
+    var keys=loadKeys(), text=$('extractText').value;
+    if(!keys.length||!text){ $('aiOut').value=t('aiNeedText'); return; }
+    $('aiOut').value=t('aiWorking');
+    try{
+      var prompt=($('aiPrompt').value.trim()||'Summarise the following text.')+'\n\n'+text.slice(0,12000);
+      $('aiOut').value=await aiChat(keys[0],prompt);
+    }catch(e){ $('aiOut').value=t('aiFail')+e.message; }
+  };
+  $('adClose').onclick=function(){ $('adSlot').style.display='none'; };
+  setMode(state.mode);
+  applyI18n();
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
