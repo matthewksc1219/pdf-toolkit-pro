@@ -1168,5 +1168,47 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded',init);
 </script>
+
+<!-- update-check:start -->
+<script>
+(function(){try{
+var CUR="1.0.0",REPO="matthewksc1219/pdf-toolkit-pro",REMOTE=1;
+var K="uc2_"+REPO.replace(/\W/g,"_");
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
+function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
+var l=(document.documentElement.lang||"").toLowerCase();if(l.indexOf("en")===0)return"en";if(l.indexOf("hans")>-1||l==="zh-cn")return"zh-Hans";return"zh-Hant"}
+var T={"zh-Hant":{t:"有新版本",u:"立即更新",l:"稍後提醒",s:"跳過此版",c:"關閉",f:"檢查頻率",d:"每日",w:"每週",o:"關閉檢查"},
+"zh-Hans":{t:"有新版本",u:"立即更新",l:"稍后提醒",s:"跳过此版",c:"关闭",f:"检查频率",d:"每日",w:"每周",o:"关闭检查"},
+"en":{t:"New version available",u:"Update now",l:"Remind me later",s:"Skip this version",c:"Close",f:"Check frequency",d:"Daily",w:"Weekly",o:"Off"}};
+function cmp(a,b){a=a.replace(/^v/,"").split(".").map(Number);b=b.replace(/^v/,"").split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0}
+function show(info){if(document.getElementById("uc2-banner"))return;var L=lang(),t=T[L];
+var notes=(info.notes&&(info.notes[L]||info.notes["zh-Hant"]))||"";
+var bar=document.createElement("div");bar.id="uc2-banner";bar.setAttribute("role","status");bar.setAttribute("aria-live","polite");
+bar.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#123332;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:16px;line-height:1.5;max-width:720px;margin:0 auto";
+function btn(label,fn,primary){var b=document.createElement("button");b.textContent=label;b.style.cssText="min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.5);cursor:pointer;font-size:16px;"+(primary?"background:#f59e0b;color:#111;border-color:transparent;font-weight:700":"background:transparent;color:#fff");b.onclick=fn;return b}
+var head=document.createElement("div");head.style.cssText="font-weight:700;font-size:18px";head.textContent="🔔 "+t.t+" v"+info.version;
+var body=document.createElement("div");body.textContent=notes;body.style.margin="4px 0 10px";
+var row=document.createElement("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:8px";
+row.appendChild(btn(t.u,function(){if(info.url&&REMOTE){window.open(info.url,"_blank","noopener")}else{location.reload()}},true));
+row.appendChild(btn(t.l,function(){ls("_snooze",String(Date.now()+7*864e5));bar.remove()}));
+row.appendChild(btn(t.s,function(){ls("_skip",info.version);bar.remove()}));
+var freq=ls("_freq")||"daily";
+var fb=btn(t.f+": "+(freq==="weekly"?t.w:freq==="off"?t.o:t.d),function(){var n=freq==="daily"?"weekly":freq==="weekly"?"off":"daily";ls("_freq",n);fb.textContent=t.f+": "+(n==="weekly"?t.w:n==="off"?t.o:t.d);freq=n});
+row.appendChild(fb);
+row.appendChild(btn("✕ "+t.c,function(){bar.remove()}));
+bar.appendChild(head);if(notes)bar.appendChild(body);bar.appendChild(row);document.body.appendChild(bar)}
+function check(){var freq=ls("_freq")||"daily";if(freq==="off")return;
+var last=+ls("_last")||0,span=freq==="weekly"?7*864e5:864e5;if(Date.now()-last<span)return;
+var urls=[];if(location.protocol==="http:"||location.protocol==="https:")urls.push("version.json");
+if(REMOTE)urls.push("https://raw.githubusercontent.com/"+REPO+"/main/version.json");
+if(!urls.length)return;ls("_last",String(Date.now()));
+(function next(i){if(i>=urls.length)return;fetch(urls[i],{cache:"no-store",credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(info){
+if(!info||!info.version||cmp(info.version,CUR)<=0)return;
+if(ls("_skip")===info.version)return;if(Date.now()<(+ls("_snooze")||0))return;show(info)}).catch(function(){next(i+1)})})(0)}
+window.UpdateCheck={checkNow:function(){ls("_last","0");check()},setFrequency:function(f){ls("_freq",f)},current:CUR};
+setTimeout(check,2500);
+}catch(e){}})();
+</script>
+<!-- update-check:end -->
 </body>
 </html>

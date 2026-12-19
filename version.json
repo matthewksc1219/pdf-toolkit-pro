@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "released": "2026-12-19",
+  "url": "https://github.com/matthewksc1219/pdf-toolkit-pro",
+  "notes": {
+    "zh-Hant": "加入新版本提示：發現更新會溫和提醒，可稍後或跳過。",
+    "zh-Hans": "加入新版本提示：发现更新会温和提醒，可稍后或跳过。",
+    "en": "Adds gentle update notifications with remind-later and skip options."
+  }
+}
